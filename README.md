@@ -53,6 +53,40 @@ on), or set it without logging in:
 sudo bin/set-default-session
 ```
 
+## Replacing the Plasma tray applets
+
+The KDE tray applets are Plasma shell applets and cannot run outside
+plasmashell. Standalone replacements (started by `bin/autostart`, each
+skipped when not installed):
+
+| Plasma applet | Replacement | Status |
+|---|---|---|
+| KDE Connect | `kdeconnect-indicator` | installed |
+| Network | `nm-tray` (Qt; or `nm-applet` from `network-manager-gnome`) | `sudo apt install nm-tray` |
+| Bluetooth | `blueman-applet` | `sudo apt install blueman` |
+| Volume | `pasystray` | `sudo apt install pasystray` |
+| Clipboard (Klipper) | `copyq` | `sudo apt install copyq` |
+| Notifications | `dunst` | `sudo apt install dunst` |
+| Keyboard layout | `gxkb` | `sudo apt install gxkb` |
+| Print manager | `print-applet` | ships with KDE's print-manager |
+| Media controller | `playerctl` on the media keys | `sudo apt install playerctl` |
+| Brightness | `brightnessctl` on the brightness keys | `sudo apt install brightnessctl` |
+| Weather | none — no lightweight standalone equivalent | — |
+| Vault, camera indicator, kscreen, device notifier, input method | Plasma-specific; no standalone equivalent | — |
+
+One command for everything:
+
+```sh
+sudo apt install nm-tray blueman pasystray copyq dunst gxkb playerctl brightnessctl
+```
+
+Tray protocol note: this setup has no StatusNotifierWatcher, so
+appindicator-based applets (blueman, pasystray) fall back to XEmbed icons,
+which stalonetray displays; Qt-based ones (nm-tray, copyq,
+kdeconnect-indicator) use XEmbed natively. Volume, media and brightness
+keys work without any of the applets (`pactl`, `playerctl`,
+`brightnessctl` are bound to the XF86 keys in `fvwm3rc`).
+
 ## Known deviations (function, not style)
 
 - The KDE tray applets (volume, network, bluetooth, clipboard, …) are

@@ -94,3 +94,18 @@ Key Tab   A SM Prev (CurrentPage, !Iconic, !Sticky) Focus, Raise
 AddToFunc StartFunction I Module FvwmMFL
 AddToFunc StartFunction I Module FvwmButtons Panel
 AddToFunc StartFunction I Exec exec $[FVWM_USERDIR]/bin/panel-status
+AddToFunc StartFunction I Exec exec $[FVWM_USERDIR]/bin/autostart
+
+# --- Hardware keys (mirrors the Plasma volume/media/brightness applets) ------
+# Same keys KDE bound via kglobalshortcutsrc; each command is a no-op when
+# the tool it needs is not installed.
+Key XF86AudioRaiseVolume A A Exec sh -c 'command -v pactl >/dev/null 2>&1 && pactl set-sink-mute @DEFAULT_SINK@ 0 && pactl set-sink-volume @DEFAULT_SINK@ +5%'
+Key XF86AudioLowerVolume A A Exec sh -c 'command -v pactl >/dev/null 2>&1 && pactl set-sink-volume @DEFAULT_SINK@ -5%'
+Key XF86AudioMute        A A Exec sh -c 'command -v pactl >/dev/null 2>&1 && pactl set-sink-mute @DEFAULT_SINK@ toggle'
+Key XF86AudioMicMute     A A Exec sh -c 'command -v pactl >/dev/null 2>&1 && pactl set-source-mute @DEFAULT_SOURCE@ toggle'
+Key XF86AudioPlay        A A Exec sh -c 'command -v playerctl >/dev/null 2>&1 && playerctl play-pause'
+Key XF86AudioNext        A A Exec sh -c 'command -v playerctl >/dev/null 2>&1 && playerctl next'
+Key XF86AudioPrev        A A Exec sh -c 'command -v playerctl >/dev/null 2>&1 && playerctl previous'
+Key XF86AudioStop        A A Exec sh -c 'command -v playerctl >/dev/null 2>&1 && playerctl stop'
+Key XF86MonBrightnessUp  A A Exec sh -c 'command -v brightnessctl >/dev/null 2>&1 && brightnessctl set +5%'
+Key XF86MonBrightnessDown A A Exec sh -c 'command -v brightnessctl >/dev/null 2>&1 && brightnessctl set 5%-'

@@ -1,0 +1,35 @@
+#!/bin/sh
+# Starts standalone tray applets that replace the KDE Plasma tray applets.
+# Each is skipped when not installed or already running. Runs ~5 s after
+# fvwm3 startup so the tray (stalonetray, swallowed by FvwmButtons) exists
+# before the first icons try to embed.
+#
+# Under this setup there is no StatusNotifierWatcher, so appindicator-based
+# applets fall back to XEmbed icons, which stalonetray displays. Qt-based
+# tray apps (nm-tray, copyq, kdeconnect-indicator) use XEmbed natively.
+#
+# Install what you want (see README.md); nothing here is required.
+set -u
+sleep 5
+
+run() {
+	command -v "$1" >/dev/null 2>&1 || return 0
+	pgrep -f "$1" >/dev/null 2>&1 || "$@" >/dev/null 2>&1 &
+}
+
+# KDE Connect (org.kde.kdeconnect)
+run kdeconnect-indicator
+# Network (org.kde.plasma.networkmanagement); or edit to use nm-applet
+run nm-tray
+# Bluetooth (org.kde.plasma.bluetooth)
+run blueman-applet
+# Audio volume (org.kde.plasma.volume)
+run pasystray
+# Clipboard (org.kde.plasma.clipboard)
+run copyq
+# Notifications (org.kde.plasma.notifications)
+run dunst
+# Keyboard layout (org.kde.plasma.keyboardlayout)
+run gxkb
+# Print manager (org.kde.plasma.printmanager)
+run print-applet
