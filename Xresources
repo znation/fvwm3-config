@@ -1,0 +1,3 @@
+! Match the KDE session's font scaling (Plasma sets Xft.dpi=144 for a 1.5x
+! scale on this 3840x2160 panel).
+Xft.dpi: 144

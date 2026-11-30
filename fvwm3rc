@@ -1,0 +1,96 @@
+# fvwm3rc — fvwm3 configuration mirroring Zach's KDE Plasma panel.
+#
+# Mirrored from ~/.config/plasma-org.kde.plasma.desktop-appletsrc
+# (Containments 90/96, AppletOrder 91;92;93;94;95;116;117;120;109).
+# Function and placement only — no KDE visuals.
+#
+#   Panel: top edge, full width, 84 px (KDE thickness 56 logical px at 1.5x
+#   scale, Xft.dpi=144).
+#
+#   Left → right:
+#     Kickoff (91)            → application menu button
+#     Pager (92)              → FvwmPager (1 desktop, as in KDE)
+#     Icon-Only Tasks (93)    → 7 pinned launchers + running-task icons
+#     Margins Separator (94)  → flexible gap between the two groups
+#     System Tray (95/96)     → xembedsniproxy (StatusNotifier → XEmbed)
+#     CPU cores (116)         → CPU usage readout (click: system monitor)
+#     Memory (117)            → memory usage readout (click: system monitor)
+#     GPU (120)               → GPU usage readout (click: system monitor)
+#     Digital Clock (109)     → clock readout (click: calendar)
+
+# Match the KDE session's font scaling before any font is loaded.
+PipeRead 'xrdb -merge $[FVWM_USERDIR]/Xresources 2>/dev/null; true'
+
+ImagePath $[FVWM_USERDIR]/icons/72
+
+# --- Desktop: KDE uses a single desktop -------------------------------------
+DesktopSize 1x1
+DesktopName 0 "Desktop 1"
+EdgeScroll 0 0
+
+# Keep maximized/new windows below the panel, like Plasma's panel strut.
+EwmhBaseStruts 0 0 84 0
+
+# --- Window behavior close to KWin defaults ---------------------------------
+Style * ClickToFocus, MinOverlapPlacement
+Style * Font xft:Sans:size=10
+
+# --- Panel windows behave like a dock ---------------------------------------
+Style "Panel"      NoTitle, NoHandles, BorderWidth 0, Sticky, StaysOnTop, \
+                   WindowListSkip, CirculateSkip, FixedPosition, NeverFocus
+Style "FvwmButtons" NoTitle, NoHandles, BorderWidth 0, Sticky, StaysOnTop, \
+                   WindowListSkip, CirculateSkip, FixedPosition, NeverFocus
+
+# --- Application menu (mirrors Kickoff) -------------------------------------
+# Top: the apps pinned to the KDE taskbar. Then the full XDG application
+# menu, then session controls.
+AddToMenu MenuKicker
++ "System Settings%systemsettings.png%" Exec exec systemsettings
++ "Discover%discover.png%"              Exec exec plasma-discover
++ "Dolphin%dolphin.png%"                Exec exec dolphin
++ "Firefox ESR%firefox.png%"            Exec exec firefox-esr
++ "Spectacle%spectacle.png%"            Exec exec spectacle
++ "Sidra%sidra.png%"                    Exec exec /opt/Sidra/sidra
++ "Konsole%konsole.png%"                Exec exec konsole
++ ""                                    Nop
+PipeRead 'fvwm3-menu-desktop --insert-in-menu MenuKicker --enable-mini-icons 2>/dev/null | grep -v Regenerate'
++ ""                                    Nop
++ "Log Out"                             QuitSession
++ "Restart fvwm3"                       Restart
++ "Reboot"                              Exec exec systemctl reboot
++ "Shut Down"                           Exec exec systemctl poweroff
+
+# --- Pager (mirrors the KDE pager applet) -----------------------------------
+*PanelPager: Rows 1
+*PanelPager: Columns 1
+*PanelPager: Font none
+*PanelPager: WindowFont none
+*PanelPager: UseSkipList
+
+# --- Running-task icons (mirrors the icon-only task manager) ----------------
+*PanelTasks: Resolution page
+*PanelTasks: DrawIcons always
+*PanelTasks: Format %c
+*PanelTasks: Font xft:Sans:size=12
+*PanelTasks: ButtonGeometry 80x80
+*PanelTasks: ManagerGeometry 5x1+0+0
+*PanelTasks: DontShow class=FVWM3, class=fvwm3, title=FVWM3, title=Fvwm3
+*PanelTasks: Action Mouse 1 A sendcommand "Iconify off, Raise, FlipFocus"
+*PanelTasks: Action Mouse 2 A sendcommand "Iconify"
+
+# --- Panel layout ------------------------------------------------------------
+# Geometry depends on the screen width; generated at startup.
+PipeRead '$[FVWM_USERDIR]/bin/panel-geometry $[vp.width]'
+
+# --- Key bindings mirroring KDE defaults ------------------------------------
+Key F4    A 1  Close
+Key Print A A  Exec exec spectacle
+Key Tab   A 1  Next (CurrentPage, !Iconic, !Sticky) Raise, Focus
+Key Tab   A S1 Prev (CurrentPage, !Iconic, !Sticky) Focus, Raise
+Key Tab   A M  Next (CurrentPage, !Iconic, !Sticky) Raise, Focus
+Key Tab   A SM Prev (CurrentPage, !Iconic, !Sticky) Focus, Raise
+
+# --- Startup -----------------------------------------------------------------
+AddToFunc StartFunction I Module FvwmMFL
+AddToFunc StartFunction I Module FvwmButtons Panel
+AddToFunc StartFunction I Exec exec $[FVWM_USERDIR]/bin/panel-status

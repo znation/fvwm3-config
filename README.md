@@ -1,0 +1,66 @@
+# fvwm3-config
+
+An fvwm3 configuration that mirrors this machine's KDE Plasma panel —
+functionality and placement only, no KDE visuals.
+
+Source of truth: `~/.config/plasma-org.kde.plasma.desktop-appletsrc`
+(Containments 90/96, `AppletOrder=91;92;93;94;95;116;117;120;109`).
+
+## What mirrors what
+
+| KDE panel (top edge, full width, 56 logical px = 84 px at 1.5x scale) | fvwm3 equivalent |
+|---|---|
+| Kickoff application launcher (91) | Menu button (fvwm logo) → favorites (the 7 pinned apps) + full XDG application menu + session controls |
+| Pager (92) — 1 desktop, 1 row | `FvwmPager`, swallowed into the panel |
+| Icon-Only Tasks (93) — 7 pinned launchers | 7 launcher buttons: System Settings, Discover, Dolphin, Firefox ESR, Spectacle, Sidra, Konsole |
+| Icon-Only Tasks (93) — running windows | `FvwmIconMan`, swallowed into the panel (click: focus/raise, middle-click: iconify) |
+| Margins separator (94) | Flexible gap between the left group and the right group |
+| System Tray (95/96) | `stalonetray`, swallowed into the panel |
+| System Monitor: CPU cores (116) | `CPU n%` readout, updated every 2 s; click opens `plasma-systemmonitor` |
+| System Monitor: Memory (117) | `MEM n%` readout; click opens `plasma-systemmonitor` |
+| System Monitor: GPU (120) | `GPU n%` readout (amdgpu `gpu_busy_percent`); click opens `plasma-systemmonitor` |
+| Digital Clock (109) | `HH:MM  Day DD Mon` readout; click opens a calendar (`zenity`) |
+
+Also mirrored: single desktop (`DesktopSize 1x1`), panel strut
+(`EwmhBaseStruts 0 0 84 0`, so maximized/new windows stay below the panel),
+click-to-focus, Alt+Tab / Shift+Alt+Tab window cycling, Alt+F4 close,
+Print → Spectacle.
+
+## Files
+
+- `fvwm3rc` — main configuration
+- `bin/panel-geometry` — computes the panel layout from the screen width
+- `bin/panel-status` — updates the CPU/MEM/GPU/clock buttons (exits when fvwm3 exits)
+- `bin/set-default-session` — makes SDDM preselect FVWM3 (needs root)
+- `icons/72/` — launcher icons, rendered at 72 px
+- `Xresources` — `Xft.dpi: 144`, matching the KDE session's font scale
+- `install.sh` — copies everything to `~/.fvwm` (fvwm3's default `FVWM_USERDIR`)
+
+## Install
+
+```sh
+./install.sh
+```
+
+## Switching the default window manager
+
+No login-manager change is needed. SDDM already starts X11 sessions and
+`fvwm3.desktop` is installed in `/usr/share/xsessions/`. Either pick
+**FVWM3** in SDDM's session menu once (SDDM then preselects it from then
+on), or set it without logging in:
+
+```sh
+sudo bin/set-default-session
+```
+
+## Known deviations (function, not style)
+
+- The KDE tray applets (volume, network, bluetooth, clipboard, …) are
+  Plasma shell applets and do not exist outside plasmashell. The tray slot
+  shows XEmbed tray icons only; apps that publish StatusNotifier items
+  (most modern tray apps) need an SNI host, which plain fvwm3 does not provide.
+- Task buttons show the window class name; `FvwmIconMan` in fvwm3 1.1.2
+  does not render mini icons.
+- The system monitors are text readouts rather than bar/pie charts.
+- fvwm3 quirk: quitting while a menu is open waits for the menu to close
+  first (reproduces with any fvwm3 menu, not specific to this config).

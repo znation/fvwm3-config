@@ -1,0 +1,20 @@
+#!/bin/sh
+# Makes FVWM3 the session SDDM preselects at the login screen.
+# SDDM stores the last selected session in /var/lib/sddm/state.conf
+# ([Last] Session=). Selecting "FVWM3" once in the greeter does the same
+# thing; this script just sets it without logging in first. Needs root:
+#   sudo bin/set-default-session
+set -eu
+
+[ "$(id -u)" = 0 ] || { echo "Run with sudo: sudo $0" >&2; exit 1; }
+
+state=/var/lib/sddm/state.conf
+touch "$state"
+
+if grep -q '^Session=' "$state"; then
+	sed -i 's/^Session=.*/Session=fvwm3.desktop/' "$state"
+else
+	printf '[Last]\nSession=fvwm3.desktop\n' >>"$state"
+fi
+
+echo "SDDM will preselect FVWM3 at the next login screen."

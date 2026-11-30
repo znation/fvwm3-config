@@ -1,0 +1,76 @@
+#!/bin/sh
+# Keeps the panel's clock / CPU / memory / GPU buttons up to date.
+# Started by fvwm3rc's StartFunction. Exits when fvwm3 (and its FvwmMFL
+# socket) goes away, so it never outlives the window manager.
+set -u
+
+display=${DISPLAY:-:0}
+sock=${TMPDIR:-/tmp}/fvwmmfl/fvwm_mfl_${display}.sock
+lock=${TMPDIR:-/tmp}/fvwm-panel-status.lock
+
+exec 9>"$lock"
+flock -n 9 || exit 0 # another instance is already running
+
+# Wait for FvwmMFL (started from StartFunction) to create its socket.
+n=0
+while [ ! -S "$sock" ]; do
+	[ "$n" -ge 30 ] && exit 1
+	sleep 1
+	n=$((n + 1))
+done
+
+send() {
+	Fvwm3Command -f "$sock" "$1" >/dev/null 2>&1 || exit 0
+}
+
+# /proc/stat "cpu" line: user nice system idle iowait irq softirq steal
+cpu_total() {
+	read -r _ u n s i io irq sirq st _rest </proc/stat
+	echo $((u + n + s + i + io + irq + sirq + st))
+}
+
+cpu_idle() {
+	read -r _ u n s i io irq sirq st _rest </proc/stat
+	echo $((i + io))
+}
+
+mem_pct() {
+	awk '/^MemTotal:/ {t=$2} /^MemAvailable:/ {a=$2} END {printf "%d", (t - a) * 100 / t}' /proc/meminfo
+}
+
+gpu_pct() {
+	# AMDGPU exposes the busy percentage directly; NVIDIA as a fallback.
+	if [ -r /sys/class/drm/card0/device/gpu_busy_percent ]; then
+		cat /sys/class/drm/card0/device/gpu_busy_percent
+	elif command -v nvidia-smi >/dev/null 2>&1; then
+		nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits | head -1
+	else
+		echo "?"
+	fi
+}
+
+prev_total=$(cpu_total)
+prev_idle=$(cpu_idle)
+while :; do
+	sleep 2
+	total=$(cpu_total)
+	idle=$(cpu_idle)
+	d=$((total - prev_total))
+	di=$((idle - prev_idle))
+	if [ "$d" -gt 0 ]; then
+		cpu=$(((d - di) * 100 / d))
+	else
+		cpu=0
+	fi
+	prev_total=$total
+	prev_idle=$idle
+
+	mem=$(mem_pct)
+	gpu=$(gpu_pct)
+	clock=$(date '+%H:%M  %a %d %b')
+
+	send "SendToModule Panel ChangeButton b_cpu Title \"CPU $cpu%\""
+	send "SendToModule Panel ChangeButton b_mem Title \"MEM $mem%\""
+	send "SendToModule Panel ChangeButton b_gpu Title \"GPU $gpu%\""
+	send "SendToModule Panel ChangeButton b_clock Title \"$clock\""
+done

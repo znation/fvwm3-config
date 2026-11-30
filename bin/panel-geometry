@@ -1,0 +1,56 @@
+#!/bin/sh
+# Prints the FvwmButtons "Panel" module configuration for the top-edge panel.
+# Called from fvwm3rc as:
+#   PipeRead '$[FVWM_USERDIR]/bin/panel-geometry $[vp.width]'
+set -eu
+
+w=${1:-0}
+case "$w" in '' | *[!0-9]*) w=0 ;; esac
+[ "$w" -lt 800 ] && w=3840 # fallback if $[vp.width] was not known yet
+
+h=84   # KDE panel: 56 logical px at 1.5x scale (Xft.dpi=144)
+unit=80 # one grid unit: 80x84 px
+
+cols=$((w / unit))
+[ "$cols" -lt 26 ] && cols=26
+
+# Grid units, left to right (mirrors AppletOrder 91;92;93;94;95;116;117;120;109):
+#   menu(1) pager(1) + 7 launchers + running tasks(5) = 14
+#   tray(3) cpu(2) mem(2) gpu(2) clock(3)             = 12
+#   the rest is the flexible gap (KDE's margins separator)
+left=14
+right=12
+gap=$((cols - left - right))
+[ "$gap" -lt 1 ] && gap=1
+
+cat <<EOF
+*PanelGeometry: ${w}x${h}+0+0
+*Panel: ButtonGeometry ${unit}x${h}
+*Panel: Rows 1
+*Panel: Columns $cols
+*Panel: BoxSize fixed
+*Panel: Frame 0
+*Panel: Padding 0 0
+*Panel: Font xft:Sans:size=12
+
+*Panel: (1x1, Id b_menu, Icon menu.png, Action (Mouse 1) \`Popup MenuKicker\`)
+*Panel: (1x1, Id b_pager, Swallow (UseOld) "PanelPager" \`Module FvwmPager PanelPager 0 0\`)
+
+*Panel: (1x1, Id b_settings, Icon systemsettings.png, Action (Mouse 1) \`Exec exec systemsettings\`)
+*Panel: (1x1, Id b_discover, Icon discover.png, Action (Mouse 1) \`Exec exec plasma-discover\`)
+*Panel: (1x1, Id b_files, Icon dolphin.png, Action (Mouse 1) \`Exec exec dolphin\`)
+*Panel: (1x1, Id b_browser, Icon firefox.png, Action (Mouse 1) \`Exec exec firefox-esr\`)
+*Panel: (1x1, Id b_screenshot, Icon spectacle.png, Action (Mouse 1) \`Exec exec spectacle\`)
+*Panel: (1x1, Id b_music, Icon sidra.png, Action (Mouse 1) \`Exec exec /opt/Sidra/sidra\`)
+*Panel: (1x1, Id b_terminal, Icon konsole.png, Action (Mouse 1) \`Exec exec konsole\`)
+
+*Panel: (5x1, Id b_tasks, Swallow (UseOld) "PanelTasks" \`Module FvwmIconMan PanelTasks\`)
+
+*Panel: (${gap}x1, Id b_gap)
+
+*Panel: (3x1, Id b_tray, Swallow (UseOld) "stalonetray" \`Exec exec stalonetray --icon-size 36 --slot-size 40 --grow-gravity E --geometry 6x2\`)
+*Panel: (2x1, Id b_cpu, Title "CPU", Action (Mouse 1) \`Exec exec plasma-systemmonitor\`)
+*Panel: (2x1, Id b_mem, Title "MEM", Action (Mouse 1) \`Exec exec plasma-systemmonitor\`)
+*Panel: (2x1, Id b_gpu, Title "GPU", Action (Mouse 1) \`Exec exec plasma-systemmonitor\`)
+*Panel: (3x1, Id b_clock, Title "--:--", Action (Mouse 1) \`Exec exec zenity --calendar --title Calendar\`)
+EOF
