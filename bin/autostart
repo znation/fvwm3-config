@@ -4,32 +4,45 @@
 # fvwm3 startup so the tray (stalonetray, swallowed by FvwmButtons) exists
 # before the first icons try to embed.
 #
-# Under this setup there is no StatusNotifierWatcher, so appindicator-based
-# applets fall back to XEmbed icons, which stalonetray displays. Qt-based
-# tray apps (nm-tray, copyq, kdeconnect-indicator) use XEmbed natively.
+# Tray protocol note: stalonetray speaks XEmbed only. GTK/appindicator
+# applets fall back to XEmbed icons when no StatusNotifierWatcher exists,
+# so they work here. Qt6/KF6 apps (copyq, nm-tray, kdeconnect-indicator)
+# are SNI-only under Qt 6 and cannot show icons in an XEmbed tray — prefer
+# the GTK alternatives below (see README.md).
 #
-# Install what you want (see README.md); nothing here is required.
+# Install what you want; nothing here is required.
 set -u
 sleep 5
 
+# fvwm3 is an X11 WM: never let GTK applets pick a Wayland backend if the
+# session was started from inside one (e.g. for testing).
+unset WAYLAND_DISPLAY
+export GDK_BACKEND=x11
+# Qt apps must not load KDE's StatusNotifier-only tray plugin (it has no
+# XEmbed fallback); the real session sets this from fvwm3.desktop anyway.
+export XDG_CURRENT_DESKTOP=FVWM3
+
 run() {
-	command -v "$1" >/dev/null 2>&1 || return 0
+	command -v "$1" >/dev/null 2>&1 || return 1
 	pgrep -f "$1" >/dev/null 2>&1 || "$@" >/dev/null 2>&1 &
 }
 
-# KDE Connect (org.kde.kdeconnect)
-run kdeconnect-indicator
-# Network (org.kde.plasma.networkmanagement); or edit to use nm-applet
-run nm-tray
+# Network (org.kde.plasma.networkmanagement): nm-applet is appindicator-based
+# and shows in an XEmbed tray; nm-tray (Qt6) cannot, but is kept as fallback.
+run nm-applet || run nm-tray
 # Bluetooth (org.kde.plasma.bluetooth)
 run blueman-applet
 # Audio volume (org.kde.plasma.volume)
 run pasystray
-# Clipboard (org.kde.plasma.clipboard)
-run copyq
+# Clipboard (org.kde.plasma.clipboard): clipit shows a tray icon; copyq is
+# Qt6/SNI-only and runs headless (toggle its window with `copyq show`).
+run clipit || run copyq
 # Notifications (org.kde.plasma.notifications)
 run dunst
 # Keyboard layout (org.kde.plasma.keyboardlayout)
 run gxkb
 # Print manager (org.kde.plasma.printmanager)
 run print-applet
+# KDE Connect (org.kde.kdeconnect): the daemon and notifications work; the
+# indicator icon needs an SNI host and will not show in stalonetray.
+run kdeconnect-indicator

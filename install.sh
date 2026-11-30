@@ -9,7 +9,7 @@ dest="$HOME/.fvwm"
 mkdir -p "$dest/bin" "$dest/icons/72"
 cp -f "$src/fvwm3rc" "$dest/config"
 cp -f "$src/Xresources" "$dest/"
-cp -f "$src/bin/panel-geometry" "$src/bin/panel-status" "$dest/bin/"
+cp -f "$src"/bin/* "$dest/bin/"
 cp -f "$src"/icons/72/*.png "$dest/icons/72/"
 
 echo "Installed to $dest."
