@@ -34,9 +34,10 @@ run nm-applet || run nm-tray
 run blueman-applet
 # Audio volume (org.kde.plasma.volume)
 run pasystray
-# Clipboard (org.kde.plasma.clipboard): clipit shows a tray icon; copyq is
-# Qt6/SNI-only and runs headless (toggle its window with `copyq show`).
-run clipit || run copyq
+# Clipboard (org.kde.plasma.clipboard): diodon shows a tray icon; clipit is
+# a deprecated wrapper that only pops a dialog; copyq is Qt6/SNI-only and
+# runs headless (toggle its window with `copyq show`).
+run diodon || run copyq
 # Notifications (org.kde.plasma.notifications)
 run dunst
 # Keyboard layout (org.kde.plasma.keyboardlayout)

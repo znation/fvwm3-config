@@ -71,7 +71,7 @@ here — pick the GTK alternatives.
 | Network | `nm-applet` (`network-manager-gnome`) | yes | `sudo apt install network-manager-gnome` |
 | Bluetooth | `blueman-applet` | yes (verified) | `sudo apt install blueman` |
 | Volume | `pasystray` | yes (verified) | `sudo apt install pasystray` |
-| Clipboard | `clipit` | yes | `sudo apt install clipit` |
+| Clipboard | `diodon` | yes (verified) | `sudo apt install diodon` |
 | Notifications | `dunst` | (no icon needed) | `sudo apt install dunst` |
 | Keyboard layout | `gxkb` | yes (verified) | `sudo apt install gxkb` |
 | Print manager | `print-applet` | yes | ships with KDE's print-manager |
@@ -84,12 +84,13 @@ here — pick the GTK alternatives.
 One command for everything:
 
 ```sh
-sudo apt install network-manager-gnome blueman pasystray clipit dunst gxkb playerctl brightnessctl
+sudo apt install network-manager-gnome blueman pasystray diodon dunst gxkb playerctl brightnessctl
 ```
 
 `copyq` and `nm-tray` (already installed) still run as fallbacks but their
 icons will not appear; `copyq show` opens its window from a keybinding or
-the menu.
+the menu. `clipit` is a deprecated wrapper that only pops a dialog — not
+used.
 
 If you want full StatusNotifier support (Qt6 app icons, Electron apps like
 Signal/Telegram), the bridge is
