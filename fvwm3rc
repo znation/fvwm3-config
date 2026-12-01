@@ -92,7 +92,8 @@ Style * HilightBorderColorset 4 8 4 8 4 8 4 8
 
 # Default font for everything that does not set one explicitly.
 # Size 10 matches the KDE session's 1.5x scaling (Xft.dpi=144).
-DefaultFont "xft:Sans:size=10:antialias=True"
+# UI font: Satoshi; any fixed-width font: JetBrains Mono, size 10.
+DefaultFont "xft:Satoshi:size=10:antialias=True"
 
 # --- Window behavior close to KWin defaults ---------------------------------
 
@@ -151,7 +152,7 @@ MenuStyle * MenuColorset 5, ActiveColorset 6, GreyedColorset 7, TitleColorset 8
 MenuStyle * Hilight3DOff, HilightBack, HilightTitleBack, SeparatorsLong
 MenuStyle * TrianglesSolid, TrianglesUseFore
 MenuStyle * ItemFormat "%s%|%3.1i%5.3l%5l%5r%5.3>%|"
-MenuStyle * Font "xft:Sans:size=10:antialias=True"
+MenuStyle * Font "xft:Satoshi:size=10:antialias=True"
 
 # --- Functions (ported from default-config) ---------------------------------
 
@@ -298,7 +299,7 @@ AddToMenu   MenuFvwmManPages "Help" Title
 *PanelTasks: Resolution page
 *PanelTasks: DrawIcons always
 *PanelTasks: Format %c
-*PanelTasks: Font xft:Sans:size=12
+*PanelTasks: Font xft:Satoshi:size=12
 *PanelTasks: ButtonGeometry 80x$[PANEL_HEIGHT]
 *PanelTasks: ManagerGeometry 5x1+0+0
 *PanelTasks: DontShow class=FVWM3, class=fvwm3, title=FVWM3, title=Fvwm3
@@ -404,7 +405,7 @@ ButtonStyle 6 - MwmDecorMin
 # --- Module configs (ported from default-config) ----------------------------
 DestroyModuleConfig FvwmIdent:*
 *FvwmIdent: Colorset 10
-*FvwmIdent: Font xft:Sans:size=10:antialias=True
+*FvwmIdent: Font xft:Satoshi:size=10:antialias=True
 
 DestroyModuleConfig FvwmScript:*
 *FvwmScript: DefaultColorset 10

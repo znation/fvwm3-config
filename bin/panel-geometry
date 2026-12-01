@@ -32,7 +32,7 @@ cat <<EOF
 *Panel: BoxSize fixed
 *Panel: Frame 0
 *Panel: Padding 0 0
-*Panel: Font xft:Sans:size=12
+*Panel: Font xft:Satoshi:size=12
 *Panel: Colorset 10
 
 *Panel: (1x1, Id b_menu, Icon menu.png, Action (Mouse 1) \`Popup MenuKicker\`)
