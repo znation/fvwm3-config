@@ -33,6 +33,7 @@ cat <<EOF
 *Panel: Frame 0
 *Panel: Padding 0 0
 *Panel: Font xft:Sans:size=12
+*Panel: Colorset 10
 
 *Panel: (1x1, Id b_menu, Icon menu.png, Action (Mouse 1) \`Popup MenuKicker\`)
 *Panel: (1x1, Id b_pager, Swallow (UseOld) "PanelPager" \`Module FvwmPager PanelPager 0 0\`)
@@ -49,7 +50,7 @@ cat <<EOF
 
 *Panel: (${gap}x1, Id b_gap)
 
-*Panel: (3x1, Id b_tray, Swallow (UseOld) "stalonetray" \`Exec exec stalonetray --icon-size 36 --slot-size 40 --grow-gravity E --geometry 6x1\`)
+*Panel: (3x1, Id b_tray, Swallow (UseOld) "stalonetray" \`Exec exec stalonetray --icon-size 36 --slot-size 40 --grow-gravity E --geometry 6x1 --parent-bg\`)
 *Panel: (2x1, Id b_cpu, Title "CPU", Action (Mouse 1) \`Exec exec plasma-systemmonitor\`)
 *Panel: (2x1, Id b_mem, Title "MEM", Action (Mouse 1) \`Exec exec plasma-systemmonitor\`)
 *Panel: (2x1, Id b_gpu, Title "GPU", Action (Mouse 1) \`Exec exec plasma-systemmonitor\`)

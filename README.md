@@ -30,6 +30,31 @@ Print → Spectacle. The root window is painted solid at startup
 (`xsetroot`), so graphics left behind by the login manager or by closed
 windows do not linger on the desktop.
 
+## Ported from fvwm3-default
+
+The panel and desktop layer is written from scratch, but the general
+window-management layer is ported from fvwm3's shipped default config
+(`/usr/share/fvwm3/default-config/config`, described at
+[fvwm.org/Wiki/DefaultConfig](https://www.fvwm.org/Wiki/DefaultConfig/)),
+adapted to this setup (single desktop, top panel, `x-terminal-emulator`,
+`dmenu_run`):
+
+- Bindings: titlebar buttons (window-ops menu, close, maximize, iconify),
+  drag-to-move/resize, double-click-titlebar maximize, wheel-to-shade,
+  root-click menus, Ctrl+Alt+Arrow window shuffling (Shift: grow),
+  Alt+F1/Menu → application menu, Super_R → terminal, Alt+Space →
+  `dmenu_run` (bound only when dmenu is installed).
+- Menus: window-ops (short/long/icon), man pages, quit confirmation
+  (`FvwmScript-ConfirmQuit`), `FvwmIdent`.
+- Behavior: SloppyFocus, opaque move/resize, snap attraction, numlock
+  ignored, transient stacking, `Lenience` (java/electron focus quirk).
+- Style: the default config's Art-Deco blue colorsets (0–14), menu style,
+  and titlebar button vectors; fonts sized for this 144 dpi session.
+
+Iconified windows do not get desktop icons (`Style * !Icon`) — like
+Plasma, minimized windows live in the panel's task manager only. This
+also avoids fvwm stacking desktop icons underneath the top panel.
+
 ## Files
 
 - `fvwm3rc` — main configuration

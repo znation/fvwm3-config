@@ -17,6 +17,11 @@
 #     Memory (117)            → memory usage readout (click: system monitor)
 #     GPU (120)               → GPU usage readout (click: system monitor)
 #     Digital Clock (109)     → clock readout (click: calendar)
+#
+# The general window-management layer (bindings, window-ops menus, decor,
+# colorsets, menu style) is ported from fvwm3's shipped default config
+# (/usr/share/fvwm3/default-config/config), adapted to this setup:
+# single desktop, top panel, x-terminal-emulator / dmenu_run.
 
 # Match the KDE session's font scaling before any font is loaded.
 PipeRead 'xrdb -merge $[FVWM_USERDIR]/Xresources 2>/dev/null; true'
@@ -25,8 +30,16 @@ PipeRead 'xrdb -merge $[FVWM_USERDIR]/Xresources 2>/dev/null; true'
 # bin/place-below-panel inherit it through the environment.
 SetEnv PANEL_HEIGHT 46
 
-# 36 px icons for the 46 px panel buttons; 72 px kept as fallback.
-ImagePath $[FVWM_USERDIR]/icons/36:$[FVWM_USERDIR]/icons/72
+# Terminal and run-command used by menus and key bindings (default-config
+# convention; x-terminal-emulator is the Debian alternative, currently
+# pointing at konsole).
+InfoStoreAdd terminal x-terminal-emulator
+InfoStoreAdd runcmd dmenu_run
+InfoStoreAdd runcmdopt "-nb '#2b4e5e'"
+
+# 36 px icons for the 46 px panel buttons; 72 px kept as fallback. The
+# default-config image dir last supplies the window-ops menu icons.
+ImagePath $[FVWM_USERDIR]/icons/36:$[FVWM_USERDIR]/icons/72:$[FVWM_DATADIR]/default-config/images
 
 # --- Desktop: KDE uses a single desktop -------------------------------------
 DesktopSize 1x1
@@ -36,9 +49,52 @@ EdgeScroll 0 0
 # Keep maximized/new windows below the panel, like Plasma's panel strut.
 EwmhBaseStruts 0 0 $[PANEL_HEIGHT] 0
 
+# --- General behavior (ported from default-config) --------------------------
+ClickTime 250
+MoveThreshold 3
+
+# Ignore Numlock and other modifiers for bindings.
+IgnoreModifiers L25
+
+# SloppyFocus per default-config; a click in a window raises it.
+Style * SloppyFocus, MouseFocusClickRaises
+
+# Window placement (ours: MinOverlapPlacement; rest from default-config).
+Style * MinOverlapPlacement, GrabFocusOff, !UsePPosition
+
+# Opaque move/resize; windows snap to each other and to screen edges.
+OpaqueMoveSize unlimited
+Style * ResizeOpaque, SnapAttraction 15 SameType ScreenAll, SnapGrid
+
+# Transient windows (open-file dialogs and the like).
+Style * DecorateTransient, StackTransientParent
+
+# WindowShade behavior.
+Style * WindowShadeScrolls, WindowShadeSteps 10
+
+# ICCCM allows windows to refuse keyboard focus; many apps use this
+# incorrectly (java, electron). Lenience ignores it.
+Style * Lenience
+
+# Iconified windows do not appear on the desktop (KDE-like: they live in
+# the panel's task manager only). This also keeps fvwm's icon placement
+# from stacking desktop icons underneath the top panel.
+Style * !Icon
+
+# --- Decor styles (ported from default-config) ------------------------------
+Style * BorderWidth 5, HandleWidth 5, MWMButtons, FvwmBorder, FirmBorder
+Style * Colorset 1, HilightColorset 2
+
+# BorderColorset and HilightBorderColorset take 8 colorsets, one per edge
+# and handle (corner), in the order N NE E SE S SW W NW.
+Style * BorderColorset 3 4 3 4 3 4 3 4
+Style * HilightBorderColorset 4 8 4 8 4 8 4 8
+
+# Default font for everything that does not set one explicitly.
+# Size 10 matches the KDE session's 1.5x scaling (Xft.dpi=144).
+DefaultFont "xft:Sans:size=10:antialias=True"
+
 # --- Window behavior close to KWin defaults ---------------------------------
-Style * ClickToFocus, MinOverlapPlacement
-Style * Font xft:Sans:size=10
 
 # MinOverlapPlacement drops a window on the top-left corner (title bar under
 # the panel) when it is too tall to fit below the panel; once such a window
@@ -54,10 +110,85 @@ Style "Panel"      NoTitle, NoHandles, BorderWidth 0, Sticky, StaysOnTop, \
                    WindowListSkip, CirculateSkip, FixedPosition, NeverFocus
 Style "FvwmButtons" NoTitle, NoHandles, BorderWidth 0, Sticky, StaysOnTop, \
                    WindowListSkip, CirculateSkip, FixedPosition, NeverFocus
+Style ConfirmQuit  !Title, PositionPlacement Center, WindowListSkip, Layer 6
+Style FvwmIdent    WindowListSkip
+
+# --- Colorsets (ported from default-config: Art-Deco theme, blue) -----------
+#
+#   0 - Default
+#   1 - Inactive Windows
+#   2 - Active Window
+#   3 - Inactive Windows Borders
+#   4 - Active Windows Borders
+#   5 - Menu - Inactive Item
+#   6 - Menu - Active Item
+#   7 - Menu - Grayed Item
+#   8 - Menu - Title
+#   9 - Reserved
+#  10+ Modules
+#      10 - Module Default
+#      11 - Module Hilight
+#      12 - Module ActiveButton (Mouse Hover)
+#      13 - FvwmPager Active Page
+#      14 - FvwmIconMan Iconified Button
+Colorset 0  fg #ffffff, bg #2b4e5e, hi, sh, Plain, NoShape
+Colorset 1  fg #000000, bg #88b2b1, hi, sh, Plain, NoShape
+Colorset 2  fg #ffffff, bg #2b4e5e, hi, sh, Plain, NoShape
+Colorset 3  fg black, bg #415554, hi, sh, Plain, NoShape
+Colorset 4  fg black, bg #14252c, hi #24424f, sh #111f26, Plain, NoShape
+Colorset 5  fg #000000, bg #cbdcca, hi, sh, Plain, NoShape
+Colorset 6  fg #ffffff, bg #88b2b1, hi, sh, Plain, NoShape
+Colorset 7  fg #999999, bg #cbdcca, hi, sh, Plain, NoShape
+Colorset 8  fg #ffffff, bg #2b4e5e, hi, sh, Plain, NoShape
+Colorset 10 fg #ffffff, bg #2b4e5e, hi #aaaaaa, sh #999999, Plain, NoShape
+Colorset 11 fg #ffffff, bg #1a6e99, hi #ffffff, sh #ffffff, Plain, NoShape
+Colorset 12 fg #2d2d2d, bg #ffffff, hi, sh, Plain, NoShape
+Colorset 13 fg #ffffff, bg #006c6c, hi, sh, Plain, NoShape
+Colorset 14 fg #a8988f, bg #2b4e5e, hi #aaaaaa, sh #999999, Plain, NoShape
+
+# --- Menu style (ported from default-config) --------------------------------
+MenuStyle * MenuColorset 5, ActiveColorset 6, GreyedColorset 7, TitleColorset 8
+MenuStyle * Hilight3DOff, HilightBack, HilightTitleBack, SeparatorsLong
+MenuStyle * TrianglesSolid, TrianglesUseFore
+MenuStyle * ItemFormat "%s%|%3.1i%5.3l%5l%5r%5.3>%|"
+MenuStyle * Font "xft:Sans:size=10:antialias=True"
+
+# --- Functions (ported from default-config) ---------------------------------
+
+# Raise, then Move (or $0's action) on drag, $1 on double click.
+DestroyFunc RaiseMoveX
+AddToFunc   RaiseMoveX
++ I Raise
++ M $0
++ D $1
+
+DestroyFunc RaiseMove
+AddToFunc   RaiseMove
++ I Raise
++ M $0
+
+# Toggle the title bar; used by the window-ops menus.
+DestroyFunc ToggleTitle
+AddToFunc   ToggleTitle
++ I ThisWindow (HasTitle) WindowStyle !Title
++ I TestRc (NoMatch) WindowStyle Title
+
+# Load a man page in the configured terminal.
+DestroyFunc ViewManPage
+AddToFunc   ViewManPage
++ I Exec exec $[infostore.terminal] -e sh -c 'man "$0" || \
+    { echo "Documentation can be found at https://www.fvwm.org"; read tmp; }'
+
+# Shuffle a window in a direction until it hits another window or the
+# screen boundary (Ctrl+Alt+Arrow); with Shift, grow it instead.
+DestroyFunc ShuffleDir
+AddToFunc   ShuffleDir
++ I Move shuffle layers $[w.layer] $[w.layer] snap windows $0
++ I WarpToWindow 50 50
 
 # --- Application menu (mirrors Kickoff) -------------------------------------
 # Top: the apps pinned to the KDE taskbar. Then the full XDG application
-# menu, then session controls.
+# menu, then fvwm tools and session controls.
 AddToMenu MenuKicker
 + "System Settings%systemsettings.png%" Exec exec systemsettings
 + "Discover%discover.png%"              Exec exec plasma-discover
@@ -69,10 +200,89 @@ AddToMenu MenuKicker
 + ""                                    Nop
 PipeRead 'fvwm3-menu-desktop --insert-in-menu MenuKicker --enable-mini-icons 2>/dev/null | grep -v Regenerate'
 + ""                                    Nop
+Test (x $[FVWM_MODULEDIR]/FvwmConsole) + "Fvwm Console%konsole.png%" Module FvwmConsole -terminal $[infostore.terminal]
++ "Man Pages"                           Popup MenuFvwmManPages
++ ""                                    Nop
 + "Log Out"                             QuitSession
 + "Restart fvwm3"                       Restart
++ "Quit fvwm3"                          Module FvwmScript $[FVWM_DATADIR]/default-config/FvwmScript-ConfirmQuit
 + "Reboot"                              Exec exec systemctl reboot
 + "Shut Down"                           Exec exec systemctl poweroff
+
+# --- Window operations menus (ported from default-config) -------------------
+DestroyMenu MenuWindowOps
+AddToMenu   MenuWindowOps
++ "Move"         Move
++ "Resize"       Resize
++ "(De)Iconify"  Iconify
++ "(Un)Maximize" Maximize
++ "(Un)Shade"    WindowShade
++ "(Un)Stick"    Stick
++ ""             Nop
++ "Close"        Close
++ "More..."      Menu MenuWindowOpsLong This 0 0
+
+DestroyMenu MenuWindowOpsLong
+AddToMenu   MenuWindowOpsLong "Window Ops" Title
++ "Move%icons/win/move.png%"           Move
++ "Resize%icons/win/resize.png%"       Resize
++ "(De)Iconify%icons/win/iconify.png%" Iconify
++ "(Un)Maximize%icons/win/max.png%"    Maximize
++ "(Un)Shade%icons/win/shade.png%"     WindowShade
++ "(Un)Sticky%icons/win/sticky.png%"   Stick
++ "(No)Title Bar%icons/win/title.png%" Pick (CirculateHit) ToggleTitle
++ "" Nop
++ "Close%icons/win/close.png%"     Close
++ "Destroy%icons/win/destroy.png%" Destroy
++ "" Nop
++ "Raise%icons/win/raise.png%" Raise
++ "Lower%icons/win/lower.png%" Lower
++ "" Nop
++ "Stays On Top%icons/win/top.png%"       Pick (CirculateHit) Layer 0 6
++ "Stays Put%icons/win/stays.png%"        Pick (CirculateHit) Layer 0 4
++ "Stays On Bottom%icons/win/bottom.png%" Pick (CirculateHit) Layer 0 2
++ "" Nop
++ "Identify%icons/info.png%" Module FvwmIdent
+
+DestroyMenu MenuIconOps
+AddToMenu   MenuIconOps
++ "(De)Iconify%icons/win/iconify.png%" Iconify
++ "(Un)Maximize%icons/win/max.png%"    Maximize
++ "(Un)Shade%icons/win/shade.png%"     WindowShade
++ "(Un)Sticky%icons/win/sticky.png%"   Stick
++ "(No)TitleBar%icons/win/title.png%"  Pick (CirculateHit) ToggleTitle
++ "" Nop
++ "Close%icons/win/close.png%"     Close
++ "Destroy%icons/win/destroy.png%" Destroy
++ "" Nop
++ "Raise%icons/win/raise.png%" Raise
++ "Lower%icons/win/lower.png%" Lower
++ "" Nop
++ "Stays On Top%icons/win/top.png%"       Pick (CirculateHit) Layer 0 6
++ "Stays Put%icons/win/stays.png%"        Pick (CirculateHit) Layer 0 4
++ "Stays On Bottom%icons/win/bottom.png%" Pick (CirculateHit) Layer 0 2
++ "" Nop
++ "Identify%icons/info.png%" Module FvwmIdent
+
+# --- Man pages menu (ported from default-config) ----------------------------
+DestroyMenu MenuFvwmManPages
+AddToMenu   MenuFvwmManPages "Help" Title
++ "fvwm3"         ViewManPage fvwm3
++ "fvwm3commands" ViewManPage fvwm3commands
++ "fvwm3styles"   ViewManPage fvwm3styles
++ "fvwm3menus"    ViewManPage fvwm3menus
++ "fvwm3all"      ViewManPage fvwm3all
++ "" Nop
++ "FvwmButtons"   ViewManPage Fvwm3Buttons
++ "FvwmConsole"   ViewManPage Fvwm3Console
++ "FvwmEvent"     ViewManPage Fvwm3Event
++ "FvwmIconMan"   ViewManPage Fvwm3IconMan
++ "FvwmIdent"     ViewManPage Fvwm3Ident
++ "FvwmPager"     ViewManPage Fvwm3Pager
++ "FvwmScript"    ViewManPage Fvwm3Script
++ "" Nop
++ "fvwm3-root"           ViewManPage fvwm3-root
++ "fvwm3-menu-desktop"   ViewManPage fvwm3-menu-desktop
 
 # --- Pager (mirrors the KDE pager applet) -----------------------------------
 *PanelPager: Rows 1
@@ -80,6 +290,9 @@ PipeRead 'fvwm3-menu-desktop --insert-in-menu MenuKicker --enable-mini-icons 2>/
 *PanelPager: Font none
 *PanelPager: WindowFont none
 *PanelPager: UseSkipList
+*PanelPager: Colorset * 10
+*PanelPager: HilightColorset * 13
+*PanelPager: WindowColorsets 10 11
 
 # --- Running-task icons (mirrors the icon-only task manager) ----------------
 *PanelTasks: Resolution page
@@ -89,12 +302,49 @@ PipeRead 'fvwm3-menu-desktop --insert-in-menu MenuKicker --enable-mini-icons 2>/
 *PanelTasks: ButtonGeometry 80x$[PANEL_HEIGHT]
 *PanelTasks: ManagerGeometry 5x1+0+0
 *PanelTasks: DontShow class=FVWM3, class=fvwm3, title=FVWM3, title=Fvwm3
+*PanelTasks: Colorset 10
+*PanelTasks: FocusColorset 11
+*PanelTasks: SelectColorset 12
+*PanelTasks: FocusAndSelectColorset 12
+*PanelTasks: IconAndSelectColorset 12
+*PanelTasks: IconColorset 14
+*PanelTasks: ReliefThickness 0
 *PanelTasks: Action Mouse 1 A sendcommand "Iconify off, Raise, FlipFocus"
 *PanelTasks: Action Mouse 2 A sendcommand "Iconify"
+*PanelTasks: Action Mouse 3 A sendcommand "Menu MenuIconOps"
 
 # --- Panel layout ------------------------------------------------------------
 # Geometry depends on the screen width; generated at startup.
 PipeRead '$[FVWM_USERDIR]/bin/panel-geometry $[vp.width]'
+
+# --- Mouse bindings (ported from default-config) ----------------------------
+#
+# Window buttons: [1 3 5 7 9  TTTTT  0 8 6 4 2]
+#   1 - window-ops menu
+#   2 - close
+#   4 - maximize (right/middle button: vertical/horizontal only)
+#   6 - iconify
+Mouse 1 1 A Menu MenuWindowOps Delete
+Mouse 1 2 A Close
+Mouse 1 4 A Maximize 100 100
+Mouse 2 4 A Maximize 0 100
+Mouse 3 4 A Maximize 100 0
+Mouse 1 6 A Iconify
+
+# Title bar: click raises, drag moves, double click maximizes, wheel shades.
+# Borders: click raises, drag resizes. Icons: click deiconifies.
+# Root window: left click - application menu, middle - window list,
+# right - window-ops menu. Right click title/borders: window-ops menu.
+Mouse 1 T    A RaiseMoveX Move Maximize
+Mouse 1 FS   A RaiseMove Resize
+Mouse 4 T    A WindowShade True
+Mouse 5 T    A WindowShade False
+Mouse 1 R    A Menu MenuKicker
+Mouse 2 R    A WindowList
+Mouse 3 R    A Menu MenuWindowOpsLong
+Mouse 1 I    A RaiseMoveX Move "Iconify off"
+Mouse 3 T    A Menu MenuWindowOps
+Mouse 3 I    A Menu MenuIconOps
 
 # --- Key bindings mirroring KDE defaults ------------------------------------
 Key F4    A 1  Close
@@ -103,6 +353,61 @@ Key Tab   A 1  Next (CurrentPage, !Iconic, !Sticky) Raise, Focus
 Key Tab   A S1 Prev (CurrentPage, !Iconic, !Sticky) Focus, Raise
 Key Tab   A M  Next (CurrentPage, !Iconic, !Sticky) Raise, Focus
 Key Tab   A SM Prev (CurrentPage, !Iconic, !Sticky) Focus, Raise
+
+# Root menu and run command (default-config bindings, adapted).
+# Silent suppresses errors on keyboards without a Menu key.
+Silent Key F1      A M Menu MenuKicker
+Silent Key Menu    A A Menu MenuKicker
+Silent Key Super_R A A Exec exec $[infostore.terminal]
+Test (x dmenu_run) Silent Key Space A M Exec exec $[infostore.runcmd] $[infostore.runcmdopt]
+
+# Ctrl+Alt+Arrow shuffles the window in that direction until it hits
+# another window or the screen boundary; with Shift it grows instead.
+Key Up      WTSF CM  ShuffleDir up
+Key Down    WTSF CM  ShuffleDir down
+Key Left    WTSF CM  ShuffleDir left
+Key Right   WTSF CM  ShuffleDir right
+Key Up      WTSF CSM Maximize True 0 growup
+Key Down    WTSF CSM Maximize True 0 growdown
+Key Right   WTSF CSM Maximize True growright 0
+Key Left    WTSF CSM Maximize True growleft 0
+
+# --- Window decor (ported from default-config) ------------------------------
+#
+# Buttons: [1 3 5 7 9  TTTTT  0 8 6 4 2]
+#   1 - window-ops menu, 2 - close, 4 - maximize, 6 - minimize
+TitleStyle Centered Height 27 -- Flat
+ButtonStyle All ActiveUp Vector 5 15x15@4 15x85@3 85x85@3 85x15@3 \
+                15x15@3 -- Flat
+ButtonStyle All ToggledActiveUp Vector 5 15x15@4 15x85@3 85x85@3 \
+                85x15@3 15x15@3 -- Flat
+ButtonStyle All ActiveDown Vector 5 20x20@4 20x80@3 80x80@3 80x20@3 \
+                20x20@3 -- Flat
+ButtonStyle All ToggledActiveDown Vector 5 20x20@4 20x80@3 80x80@3 \
+                80x20@3 20x20@3 -- Flat
+ButtonStyle All ToggledInactive Vector 5 47x47@3 57x53@3 53x53@3 \
+                53x47@3 47x47@3 -- Flat
+ButtonStyle All Inactive Vector 5 47x47@3 57x53@3 53x53@3 53x47@3 \
+                47x47@3 -- Flat
+AddButtonStyle 1 Active Vector 5 45x45@3 55x45@3 55x55@3 45x55@3 45x45@3
+AddButtonStyle 2 Active Vector 4 35x35@3 65x65@3 35x65@4 65x35@3
+AddButtonStyle 4 Active Vector 8 30x70@3 30x30@3 70x30@3 70x70@3 30x70@3 \
+                 30x50@4 50x50@3 50x70@3
+AddButtonStyle 4 ToggledActiveUp Vector 8 30x70@3 30x30@3 70x30@3 70x70@3 \
+                 30x70@3 50x30@4 50x50@3 70x50@3
+AddButtonStyle 6 Active Vector 5 35x60@3 65x60@3 65x50@3 35x50@3 35x60@3
+ButtonStyle All - Clear
+ButtonStyle 1 - MwmDecorMenu
+ButtonStyle 4 - MwmDecorMax
+ButtonStyle 6 - MwmDecorMin
+
+# --- Module configs (ported from default-config) ----------------------------
+DestroyModuleConfig FvwmIdent:*
+*FvwmIdent: Colorset 10
+*FvwmIdent: Font xft:Sans:size=10:antialias=True
+
+DestroyModuleConfig FvwmScript:*
+*FvwmScript: DefaultColorset 10
 
 # --- Startup -----------------------------------------------------------------
 # Paint the root window: fvwm3 never does, so whatever the X server last drew
