@@ -204,7 +204,11 @@ PipeRead 'fvwm3-menu-desktop --insert-in-menu MenuKicker --enable-mini-icons 2>/
 Test (x $[FVWM_MODULEDIR]/FvwmConsole) + "Fvwm Console%konsole.png%" Module FvwmConsole -terminal $[infostore.terminal]
 + "Man Pages"                           Popup MenuFvwmManPages
 + ""                                    Nop
-+ "Log Out"                             QuitSession
+# QuitSession asks an XSMP session manager to end the session; a plain
+# SDDM+fvwm3 session has none, so it is a no-op. End the logind session
+# instead — fvwm3 inherits XDG_SESSION_ID from SDDM, and logind always
+# allows terminating one's own session.
++ "Log Out"                             Exec exec loginctl terminate-session $[XDG_SESSION_ID]
 + "Restart fvwm3"                       Restart
 + "Quit fvwm3"                          Module FvwmScript $[FVWM_DATADIR]/default-config/FvwmScript-ConfirmQuit
 + "Reboot"                              Exec exec systemctl reboot
