@@ -8,8 +8,9 @@ w=${1:-0}
 case "$w" in '' | *[!0-9]*) w=0 ;; esac
 [ "$w" -lt 800 ] && w=3840 # fallback if $[vp.width] was not known yet
 
-h=84   # KDE panel: 56 logical px at 1.5x scale (Xft.dpi=144)
-unit=80 # one grid unit: 80x84 px
+h=${PANEL_HEIGHT:-46} # panel height in px (fvwm3rc sets it with SetEnv)
+case "$h" in '' | *[!0-9]*) h=46 ;; esac
+unit=80 # one grid unit: 80x$h px
 
 cols=$((w / unit))
 [ "$cols" -lt 26 ] && cols=26
@@ -48,7 +49,7 @@ cat <<EOF
 
 *Panel: (${gap}x1, Id b_gap)
 
-*Panel: (3x1, Id b_tray, Swallow (UseOld) "stalonetray" \`Exec exec stalonetray --icon-size 36 --slot-size 40 --grow-gravity E --geometry 6x2\`)
+*Panel: (3x1, Id b_tray, Swallow (UseOld) "stalonetray" \`Exec exec stalonetray --icon-size 36 --slot-size 40 --grow-gravity E --geometry 6x1\`)
 *Panel: (2x1, Id b_cpu, Title "CPU", Action (Mouse 1) \`Exec exec plasma-systemmonitor\`)
 *Panel: (2x1, Id b_mem, Title "MEM", Action (Mouse 1) \`Exec exec plasma-systemmonitor\`)
 *Panel: (2x1, Id b_gpu, Title "GPU", Action (Mouse 1) \`Exec exec plasma-systemmonitor\`)

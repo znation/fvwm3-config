@@ -4,8 +4,8 @@
 # (Containments 90/96, AppletOrder 91;92;93;94;95;116;117;120;109).
 # Function and placement only — no KDE visuals.
 #
-#   Panel: top edge, full width, 84 px (KDE thickness 56 logical px at 1.5x
-#   scale, Xft.dpi=144).
+#   Panel: top edge, full width, 46 px (measured from the KDE panel on this
+#   3840x2160 screen).
 #
 #   Left → right:
 #     Kickoff (91)            → application menu button
@@ -21,7 +21,12 @@
 # Match the KDE session's font scaling before any font is loaded.
 PipeRead 'xrdb -merge $[FVWM_USERDIR]/Xresources 2>/dev/null; true'
 
-ImagePath $[FVWM_USERDIR]/icons/72
+# Single source of truth for the panel height in px; bin/panel-geometry and
+# bin/place-below-panel inherit it through the environment.
+SetEnv PANEL_HEIGHT 46
+
+# 36 px icons for the 46 px panel buttons; 72 px kept as fallback.
+ImagePath $[FVWM_USERDIR]/icons/36:$[FVWM_USERDIR]/icons/72
 
 # --- Desktop: KDE uses a single desktop -------------------------------------
 DesktopSize 1x1
@@ -29,11 +34,20 @@ DesktopName 0 "Desktop 1"
 EdgeScroll 0 0
 
 # Keep maximized/new windows below the panel, like Plasma's panel strut.
-EwmhBaseStruts 0 0 84 0
+EwmhBaseStruts 0 0 $[PANEL_HEIGHT] 0
 
 # --- Window behavior close to KWin defaults ---------------------------------
 Style * ClickToFocus, MinOverlapPlacement
 Style * Font xft:Sans:size=10
+
+# MinOverlapPlacement drops a window on the top-left corner (title bar under
+# the panel) when it is too tall to fit below the panel; once such a window
+# is mapped, push it down to the panel's bottom edge. (InitialMapCommand
+# only takes a bare command, so the filters — which protect the panel itself
+# and its swallowed modules, whose map-time placement must not be touched
+# while FvwmButtons is swallowing them — live in the function body.)
+AddToFunc PlaceBelowPanel I ThisWindow (!Sticky, !WindowListSkip, !FvwmIconMan, !FvwmPager, !stalonetray) PipeRead '$[FVWM_USERDIR]/bin/place-below-panel $[w.id] $[w.y]'
+Style * InitialMapCommand PlaceBelowPanel
 
 # --- Panel windows behave like a dock ---------------------------------------
 Style "Panel"      NoTitle, NoHandles, BorderWidth 0, Sticky, StaysOnTop, \
@@ -72,7 +86,7 @@ PipeRead 'fvwm3-menu-desktop --insert-in-menu MenuKicker --enable-mini-icons 2>/
 *PanelTasks: DrawIcons always
 *PanelTasks: Format %c
 *PanelTasks: Font xft:Sans:size=12
-*PanelTasks: ButtonGeometry 80x80
+*PanelTasks: ButtonGeometry 80x$[PANEL_HEIGHT]
 *PanelTasks: ManagerGeometry 5x1+0+0
 *PanelTasks: DontShow class=FVWM3, class=fvwm3, title=FVWM3, title=Fvwm3
 *PanelTasks: Action Mouse 1 A sendcommand "Iconify off, Raise, FlipFocus"
@@ -91,6 +105,9 @@ Key Tab   A M  Next (CurrentPage, !Iconic, !Sticky) Raise, Focus
 Key Tab   A SM Prev (CurrentPage, !Iconic, !Sticky) Focus, Raise
 
 # --- Startup -----------------------------------------------------------------
+# Paint the root window: fvwm3 never does, so whatever the X server last drew
+# there (the SDDM greeter, unmapped windows) would stay visible forever.
+AddToFunc StartFunction I Exec exec xsetroot -solid "#202020"
 AddToFunc StartFunction I Module FvwmMFL
 AddToFunc StartFunction I Module FvwmButtons Panel
 AddToFunc StartFunction I Exec exec $[FVWM_USERDIR]/bin/panel-status

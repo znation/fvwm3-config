@@ -1,0 +1,43 @@
+#!/bin/sh
+# Pushes a newly mapped window down to the panel's bottom edge when fvwm
+# placed it with its top edge under the panel.
+#
+# Why: with MinOverlapPlacement, a window too tall to fit below the panel
+# (EwmhBaseStruts) has no valid position at all, and fvwm's fall-back puts it
+# on the top-left corner — its title bar ends up under the panel, where it
+# cannot be grabbed. Moving it down to the panel's bottom edge lets it hang
+# off the bottom of the screen instead, which keeps the title bar reachable.
+# (Move clamps the position into the working area on its own, so the panel
+# height needs no correction here.)
+#
+# The fvwm function that calls this only runs for windows the panel's
+# modules cannot own (see the ThisWindow filters in fvwm3rc), so small
+# windows — including FvwmPager/FvwmIconMan/stalonetray while FvwmButtons is
+# swallowing them — are never touched.
+#
+# Called from fvwm3rc (PANEL_HEIGHT is set there with SetEnv):
+#   AddToFunc PlaceBelowPanel I ThisWindow (!Sticky, !WindowListSkip, \
+#     !FvwmIconMan, !FvwmPager, !stalonetray) PipeRead \
+#     '$[FVWM_USERDIR]/bin/place-below-panel $[w.id] $[w.y]'
+#   Style * InitialMapCommand PlaceBelowPanel
+set -eu
+
+id=$1
+y=$2
+panel=${PANEL_HEIGHT:-46}
+
+case "$y" in '' | *[!0-9-]*) exit 0 ;; esac
+
+# Correctly placed windows are left alone.
+if [ "$y" -ge "$panel" ]; then
+	exit 0
+fi
+
+# Fullscreen windows cover the panel on purpose; leave them alone. This runs
+# synchronously inside fvwm (PipeRead), so bound the X round trip.
+state=$(timeout 2 xprop -id "$id" _NET_WM_STATE 2>/dev/null || true)
+case "$state" in
+	*FULLSCREEN*) exit 0 ;;
+esac
+
+echo "WindowId $id Move keep ${panel}p"

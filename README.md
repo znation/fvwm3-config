@@ -8,7 +8,7 @@ Source of truth: `~/.config/plasma-org.kde.plasma.desktop-appletsrc`
 
 ## What mirrors what
 
-| KDE panel (top edge, full width, 56 logical px = 84 px at 1.5x scale) | fvwm3 equivalent |
+| KDE panel (top edge, full width, 46 px — measured from the KDE panel on this 3840x2160 screen) | fvwm3 equivalent |
 |---|---|
 | Kickoff application launcher (91) | Menu button (fvwm logo) → favorites (the 7 pinned apps) + full XDG application menu + session controls |
 | Pager (92) — 1 desktop, 1 row | `FvwmPager`, swallowed into the panel |
@@ -22,17 +22,23 @@ Source of truth: `~/.config/plasma-org.kde.plasma.desktop-appletsrc`
 | Digital Clock (109) | `HH:MM  Day DD Mon` readout; click opens a calendar (`zenity`) |
 
 Also mirrored: single desktop (`DesktopSize 1x1`), panel strut
-(`EwmhBaseStruts 0 0 84 0`, so maximized/new windows stay below the panel),
+(`EwmhBaseStruts 0 0 46 0`, so maximized/new windows stay below the panel;
+a window too tall to fit below the panel is pushed down to the panel's
+bottom edge by `bin/place-below-panel` instead of landing under it),
 click-to-focus, Alt+Tab / Shift+Alt+Tab window cycling, Alt+F4 close,
-Print → Spectacle.
+Print → Spectacle. The root window is painted solid at startup
+(`xsetroot`), so graphics left behind by the login manager or by closed
+windows do not linger on the desktop.
 
 ## Files
 
 - `fvwm3rc` — main configuration
 - `bin/panel-geometry` — computes the panel layout from the screen width
 - `bin/panel-status` — updates the CPU/MEM/GPU/clock buttons (exits when fvwm3 exits)
+- `bin/place-below-panel` — pushes windows that fvwm placed under the panel down to its bottom edge
 - `bin/set-default-session` — makes SDDM preselect FVWM3 (needs root)
 - `icons/72/` — launcher icons, rendered at 72 px
+- `icons/36/` — the same icons at 36 px, for the 46 px panel buttons
 - `Xresources` — `Xft.dpi: 144`, matching the KDE session's font scale
 - `install.sh` — copies everything to `~/.fvwm` (fvwm3's default `FVWM_USERDIR`)
 
